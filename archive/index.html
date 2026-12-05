@@ -102,7 +102,7 @@ input,select,textarea{min-height:44px;border:1px solid var(--ln);border-radius:1
 #prep .sync{position:fixed;top:8px;left:8px;z-index:15;font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:20px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.08);color:var(--mute)}
 #prep .sync.ok{color:#15803d}
 #prep .sync.err{color:#b91c1c}
-#prep.ro .clr,#prep.ro #bkLoad,#prep.ro #bkText,#prep.ro #fileBk label{display:none}
+#prep.ro textarea::placeholder,#prep.ro input::placeholder{color:transparent}#prep.ro .clr,#prep.ro #ppbk,#prep.ro #ppbkT,#prep.ro #ppfileBk,#prep.ro #ppbkLoad,#prep.ro #ppbkText{display:none}
 #prep .sheet{margin-bottom:14px}
 #prep .autonote{background:#fff7e6;color:#9a4f03;border-radius:10px;padding:6px 10px;font-size:12.5px;margin-bottom:8px}
 #prep .cell .ok.a{color:#b45309}
@@ -410,6 +410,8 @@ V.exams=()=>{
   <div style="margin-top:16px">${L.length?L.map(x=>`<button class="chip${x.id===S.exam?' on':''}" data-exam-open="${x.id}">${esc(x.title)} · ${esc(x.sec)}</button>`).join(' '):'<p class="mut">ماكو امتحانات مسجلة بعد. درجات النظري والامتحان التطبيقي الشهرية موجودة بالسجلات الشهرية.</p>'}</div>${ed}`;
 };
 V.share=()=>`<div class="grid">
+ <div class="card"><h3>رابط التحضير</h3><p class="mut">رابط ثابت يفتح التحضير بس (التقويم وأوراق التحضير) للقراءة، بدون رمز وبدون وقت. أي تعديل تسويه بالتحضير يبين بيه مباشرة. إذا تريد توقفه اضغط «رابط جديد» والقديم يبطل.</p>
+ <div class="bar" style="margin-top:8px"><button class="p" data-act="prepln">إظهار الرابط</button><button data-act="prepnew">رابط جديد</button><button class="d" data-act="prepoff">إيقاف الرابط</button></div><div id="ppout" style="margin-top:10px"></div></div>
  <div class="card"><h3>رابط قراءة فقط</h3><p class="mut">اللي يفتح الرابط يشوف بس اللي تختاره هنا، وما يكدر يعدّل شي. الرمز والتنبيهات توصلك على إيميلك لحد ما تربط الواتساب.</p>
  <p class="mut" style="margin:12px 0 6px">الشعب</p><div class="bar">${D.sections.map(s=>`<label class="chip"><input type="checkbox" name="shs" value="${esc(s.id)}"> ${esc(s.id)}</label>`).join('')}</div>
  <p class="mut" style="margin:0 0 6px">المواد</p><div class="bar">${D.subjects.map(j=>`<label class="chip"><input type="checkbox" name="shj" value="${esc(j.id)}" checked> ${esc(j.name)}</label>`).join('')}</div>
@@ -721,7 +723,7 @@ function refillDay(){
 }
 function load(){
   setSync('loading');
-  remote('prepLoad').then(r=>{if(!r||!r.ok)throw 0;return r.txt}).then(txt=>{
+  (VIEW&&VIEW.prep?Promise.resolve({ok:true,txt:VIEW.txt}):remote('prepLoad')).then(r=>{if(!r||!r.ok)throw 0;return r.txt}).then(txt=>{
       let srv={pages:{}};try{srv=JSON.parse(txt)||srv}catch(e){}
       const localOnly=Object.keys(D.pages).filter(k=>!(k in (srv.pages||{})));
       D.pages=CAN_EDIT?Object.assign({},D.pages,srv.pages||{}):(srv.pages||{});
@@ -740,8 +742,9 @@ function lock(root){if(!VIEW)return;root.querySelectorAll('input,select,textarea
 const scopeOf=()=>{const g=n=>[...document.querySelectorAll(`input[name=${n}]:checked`)].map(i=>i.value);return{secs:g('shs'),subs:g('shj'),parts:g('shp'),minutes:+$('#shm').value}};
 const hm=t=>new Date(t).toLocaleTimeString('ar-IQ',{hour:'2-digit',minute:'2-digit'});
 const waMsg=t=>{const m=$('#wamsg');if(m){m.style.display='block';m.textContent=t}};
+function prepLink(reset){flash('جاري…');remote('prepLink',{reset:!!reset}).then(r=>{if(!r||!r.ok)throw 0;$('#ppout').innerHTML=`<div class="lk" id="pplnk">${esc(r.url)}</div><div class="bar" style="margin-top:8px"><button class="p" data-act="copyprep">نسخ الرابط</button><a class="chip" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--ln)" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(r.url)}">إرسال بالواتساب</a></div>`;flash(reset?'انعمل رابط جديد والقديم بطل':'هذا رابط التحضير')}).catch(()=>flash('تعذر الاتصال بـ Google'))}
 function listShares(){remote('shares').then(r=>{const el=$('#shlist');if(!el)return;const L=(r&&r.list)||[];el.innerHTML=L.length?L.map(x=>`<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--ln)"><span>${esc(x.desc)} — ينتهي ${esc(hm(x.exp))}</span><button class="d" data-act="revoke" data-tok="${esc(x.tok)}">إلغاء</button></div>`).join(''):'ماكو روابط فعّالة.'}).catch(()=>{const el=$('#shlist');if(el)el.textContent='تعذر الاتصال بـ Google.'})}
-function render(){
+function render(){if(VIEW&&VIEW.prep)return;
  S.tab=(location.hash||'#home').slice(1);if(!V[S.tab])S.tab='home';if(S.tab==='prep'&&(VIEW||!EK))S.tab='home';{const pp=S.tab==='prep';$('#prep').hidden=!pp;$('#view').hidden=pp;if(pp&&!PREP){PREP=1;try{initPrep()}catch(e){console.error(e)}}}if(VIEW&&!document.querySelector(`#nav a[href="#${S.tab}"]`))S.tab='home';
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+S.tab));
  $('#sub').textContent='إعدادية إيليا المهنية · '+D.year+' · '+D.teacher;
@@ -783,6 +786,10 @@ document.addEventListener('click',ev=>{
   mkshare(){const c=$('#otp').value.trim();if(c.length!==6)return flash('الرمز 6 أرقام');b.disabled=true;
    remote('share',{code:c}).then(r=>{b.disabled=false;if(r&&r.ok){$('#otpbox').style.display='none';$('#otp').value='';$('#shout').innerHTML=`<div class="lk" id="lnk">${esc(r.url)}</div><div class="bar" style="margin-top:8px"><button class="p" data-act="copylink">نسخ الرابط</button><span class="mut">يشتغل لحد الساعة ${esc(hm(r.exp))}</span></div>`;listShares()}else flash((r&&r.error)||'الرمز غلط')}).catch(()=>{b.disabled=false;flash('تعذر الاتصال بـ Google')})},
   copylink(){copy($('#lnk').textContent)},
+  prepln(){prepLink(false)},
+  prepnew(){twoStep(b,'pn',()=>prepLink(true))},
+  prepoff(){twoStep(b,'po',()=>remote('prepUnlink').then(()=>{$('#ppout').innerHTML='';flash('انوكف رابط التحضير')}).catch(()=>flash('تعذر الاتصال بـ Google')))},
+  copyprep(){copy($('#pplnk').textContent)},
   shlist(){listShares()},
   revoke(){remote('revoke',{tok:d.tok}).then(()=>{flash('انلغى الرابط');listShares()})},
   wasetup(){const p={token:$('#wa_t').value.trim(),pid:$('#wa_p').value.trim(),waba:$('#wa_w').value.trim(),to:$('#wa_to').value.replace(/\D/g,'')};if(!p.pid||!p.waba||!p.to)return flash('املأ الحقول');waMsg('جاري الحفظ وإنشاء القوالب…');remote('waSetup',p).then(r=>{$('#wa_t').value='';waMsg((r&&r.msg)||'تم')}).catch(e=>waMsg('خطأ: '+e))},
@@ -832,7 +839,10 @@ let LVER=0;
 function showSync(){const el=$('#sync');if(!el)return;el.textContent=st0.dirty?(ONLINE?'⏳ جاري الرفع إلى Google…':'💾 محفوظ على الموبايل — يرتفع لما يرجع النت'):(ONLINE?'☁ متزامن مع Google':'💾 بدون نت — محفوظ على الموبايل');
  if(SVER!==LVER&&!st_busy()&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))){LVER=SVER;try{const x=JSON.parse(st0.data);if(Array.isArray(x.students)){D=x;D.crit=D.crit||SEED.crit;render();flash('وصلت تحديثات من Google')}}catch(e){}}}
 setInterval(()=>{if(EK){syncNow();showSync()}},15000);window.addEventListener('online',()=>EK&&syncNow());document.addEventListener('visibilitychange',()=>{if(!document.hidden&&EK)syncNow()});if(EK)setTimeout(syncNow,400);
-if(VIEW){D=VIEW.data;D.crit=D.crit||SEED.crit;S.sec=(D.sections[0]||{}).id;S.subj=(D.subjects[0]||{}).id;
+if(VIEW&&VIEW.prep){$('#nav').remove();$('#view').hidden=true;$('#prep').hidden=false;{const t=document.querySelector('h1');if(t)t.textContent='تحضير الدروس اليومية'}$('#sub').textContent=(D.teacher||'');
+ const bn=document.createElement('div');bn.className='vb';bn.textContent='عرض فقط · تحضير الدروس';document.body.insertBefore(bn,document.body.firstChild);
+ PREP=1;try{initPrep()}catch(e){console.error(e)}}
+else if(VIEW){D=VIEW.data;D.crit=D.crit||SEED.crit;S.sec=(D.sections[0]||{}).id;S.subj=(D.subjects[0]||{}).id;
  const parts=new Set(VIEW.parts);document.querySelectorAll('#nav a').forEach(a=>{const h=a.getAttribute('href');if(h==='#share'||h==='#backup'||h==='#prep'||(h==='#exercises'&&!parts.has('exercises'))||(h==='#registers'&&!parts.has('months'))||(h==='#exams'&&!parts.has('exams'))||(h==='#annual'&&!parts.has('months')))a.remove()});
  const bn=document.createElement('div');bn.className='vb';document.body.insertBefore(bn,document.body.firstChild);
  const tick=()=>{const ms=VIEW.exp-Date.now();if(ms<=0){D=null;document.body.innerHTML='<div class="card" style="max-width:520px;margin:60px auto;text-align:center"><h2 style="margin-bottom:10px">انتهت صلاحية الرابط</h2><p class="mut">اطلب رابط جديد من المدرس.</p></div>';clearInterval(ti);return}
