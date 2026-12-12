@@ -1162,9 +1162,15 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       return "<tr><td>".concat(i + 1, '</td><td class="nm"><button class="lnk" data-stu="').concat(x.id, '">').concat(esc(x.name), "</button></td><td>").concat(f1(ea), '</td><td class="tot">').concat(a != null ? a : "—", '</td><td class="tot">').concat(b != null ? b : "—", "</td></tr>");
     }).join(""), '</table></div>\n <div class="row noprint" style="margin-top:16px"><label style="flex:1">إضافة طالب إلى ').concat(esc(S.sec), '<input id="newstu" placeholder="الاسم الثلاثي"></label><button class="p" data-act="addstu">إضافة</button></div>');
   };
+  const MONTHN = ["", "الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع", "الثامن", "التاسع", "العاشر"];
   V.exercises = () => {
     var _a;
-    const L = D.exercises.filter((e2) => e2.sec === S.sec).sort((a, b) => a.no - b.no);
+    const ALL = D.exercises.filter((e2) => e2.sec === S.sec).sort((a, b) => a.no - b.no);
+    const cur = ALL.find((e2) => e2.id === S.ex);
+    if (cur) S.exm = +cur.month || 1;
+    const ms = [.../* @__PURE__ */ new Set([...ALL.map((e2) => +e2.month || 1), ...D.months.filter((m) => m.sec === S.sec).map((m) => +m.month), S.exm || 1])].sort((a, b) => a - b);
+    if (!S.exm || !ms.includes(+S.exm)) S.exm = ALL.length ? Math.max(...ALL.map((e2) => +e2.month || 1)) : ms[0];
+    const L = ALL.filter((e2) => (+e2.month || 1) === +S.exm);
     if (!L.find((e2) => e2.id === S.ex)) S.ex = ((_a = L[0]) == null ? void 0 : _a.id) || null;
     const e = D.exercises.find((x) => x.id === S.ex);
     let ed = "";
@@ -1179,7 +1185,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
         }).join(""), '<td class="tot" data-tx="').concat(x.id, '">').concat((_a2 = exFinal(a)) != null ? _a2 : "—", "</td></tr>");
       }).join(""), "</table></div>\n   ").concat(phSig(e.sec, 1), '\n   <div class="bar noprint" style="margin-top:14px"><button class="o" data-act="quickex">إدخال سريع</button><button data-act="print">طباعة</button><button class="d" data-act="delex">حذف التمرين</button></div></div>');
     }
-    return '<div class="bar">'.concat(secChips(), '</div>\n <div class="bar">').concat(L.map((x) => '<button class="chip'.concat(x.id === S.ex ? " on" : "", '" data-ex-open="').concat(x.id, '">تمرين ').concat(esc(x.no), " · ").concat(esc(x.date), "</button>")).join(""), '<button class="o" data-act="addex">+ تمرين جديد</button></div>').concat(ed || '<p class="mut">ماكو تمارين لهالشعبة بعد.</p>');
+    return '<div class="bar">'.concat(secChips(), '</div>\n <div class="bar">').concat(ms.map((n) => '<button class="chip'.concat(n === +S.exm ? " on" : "", '" data-exm="').concat(n, '">الشهر ').concat(MONTHN[n] || n, ' <span class="mut">(').concat(ALL.filter((e2) => (+e2.month || 1) === n).length, ")</span></button>")).join("")).concat(!VIEW ? '<button data-act="addexm">+ شهر جديد</button>' : "", '</div>\n <div class="bar">').concat(L.map((x) => '<button class="chip'.concat(x.id === S.ex ? " on" : "", '" data-ex-open="').concat(x.id, '">تمرين ').concat(esc(x.no), " · ").concat(esc(x.date), "</button>")).join("")).concat(!VIEW ? '<button class="o" data-act="addex">+ تمرين جديد للشهر '.concat(MONTHN[S.exm] || S.exm, "</button>") : "", "</div>").concat(ed || '<p class="mut">ماكو تمارين بهالشهر بعد' + (!VIEW ? "، اضغط «+ تمرين جديد» حتى تضيف." : ".") + "</p>");
   };
   V.registers = () => {
     var _a;
@@ -1291,6 +1297,12 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       render2();
       return;
     }
+    if (d.exm) {
+      S.exm = +d.exm;
+      S.ex = null;
+      render2();
+      return;
+    }
     if (d.examOpen) {
       S.exam = d.examOpen;
       render2();
@@ -1312,10 +1324,16 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
         const L = D.exercises.filter((e2) => e2.sec === S.sec);
         const no = Math.max(0, ...L.map((e2) => +e2.no)) + 1;
         const t = /* @__PURE__ */ new Date(), ds = "".concat(t.getFullYear(), "-").concat(String(t.getMonth() + 1).padStart(2, "0"), "-").concat(String(t.getDate()).padStart(2, "0"));
-        const e = { id: uid("x"), sec: S.sec, subj: "elec", no, title: "", date: ds, month: Math.max(1, ...D.months.filter((m) => m.sec === S.sec).map((m) => m.month)), place: "مختبر", scores: {} };
+        const e = { id: uid("x"), sec: S.sec, subj: "elec", no, title: "", date: ds, month: +S.exm || 1, place: "مختبر", scores: {} };
         D.exercises.push(e);
         S.ex = e.id;
         save();
+        render2();
+      },
+      addexm() {
+        const ALL = D.exercises.filter((e) => e.sec === S.sec);
+        S.exm = Math.max(1, ...ALL.map((e) => +e.month || 1), ...D.months.filter((m) => m.sec === S.sec).map((m) => +m.month)) + 1;
+        S.ex = null;
         render2();
       },
       delex() {
