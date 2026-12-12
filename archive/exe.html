@@ -207,7 +207,7 @@ dialog::backdrop{background:#0008}
 .xpage:last-child{page-break-after:auto;break-after:auto}
 .xpage *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .xb1{background:#153653!important;color:#fff!important;text-align:center;font:700 15pt/26pt ArialE,Arial,Tahoma,sans-serif!important}
-.xb2{background:#234f76!important;color:#f6d58e!important;height:58pt;line-height:58pt;padding-right:24pt;text-align:right;font:700 12pt/58pt ArialE,Arial,Tahoma,sans-serif!important}
+.xb2{background:#234f76!important;color:#f6d58e!important;height:24pt;padding-right:62pt;text-align:right;font:700 12pt/24pt ArialE,Arial,Tahoma,sans-serif!important}
 .xb3{background:#d5a044!important;height:18pt}
 .xinfo{width:100%;border-collapse:collapse;background:#f7fafd!important;margin-bottom:14pt;table-layout:fixed}
 .xinfo th,.xinfo td{border:0!important;background:transparent!important;font:400 10.5pt/30pt ArialE,Arial,Tahoma,sans-serif!important;color:#1f3b57!important;text-align:center!important;padding:0 4pt!important;height:30pt}
@@ -215,12 +215,12 @@ dialog::backdrop{background:#0008}
 .xinfo th:nth-of-type(2){background:#fff!important;width:13%;text-align:center!important}
 .xinfo td.xsub{text-align:right!important;padding-right:60pt!important}
 .xtb{width:100%;border-collapse:collapse;table-layout:fixed}
-.xtb col.c0{width:6%}.xtb col.c1{width:23%}
+.xtb col.c0{width:10.5%}.xtb col.c1{width:24%}
 .xtb th,.xtb td{border:1pt solid #8ea9c1!important;text-align:center!important;font:400 12pt/1.2 ArialE,Arial,Tahoma,sans-serif!important;padding:0 3pt!important;height:18.5pt;color:#111!important;background:#fff!important}
 .xtb thead th{background:#234f76!important;color:#fff!important;font:700 10.5pt/1.25 ArialE,Arial,Tahoma,sans-serif!important;height:50pt}
 .xtb thead tr.xg th{background:#dce6f1!important;color:#111!important;font:700 9pt ArialE,Arial,Tahoma,sans-serif!important;height:17pt}
 .xtb thead tr.xg th.xn,.xtb thead tr.xg th:nth-child(2){background:#234f76!important}
-.xtb td.xn{background:#f3d8a8!important;color:#1f3b57!important;font-size:11pt!important}
+.xtb td.xn{background:#f3d8a8!important;color:#1f3b57!important;font-weight:700!important;font-size:12pt!important}
 .xtb td.xnm{text-align:right!important;font-size:10.5pt!important;color:#1f3b57!important;padding-right:5pt!important;white-space:nowrap;overflow:hidden}
 .xtb tr.od td.xnm{background:#e8eef6!important}
 .xtb tr.ev td:not(.xn):not(.xnm){background:#f3f7fb!important}
@@ -529,14 +529,14 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     return '<div class="regpage"><div class="regfr">\n <div class="reghd">\n  <div class="regr">المديرية العامة للتعليم المهني<br>قسم التعليم المهني في النجف الأشرف<br>إعدادية إيليا المهنية<br>الأهلية المختلطة</div>\n  <div class="regc"><img src="'.concat(REGLOGO, '" alt=""></div>\n  <div class="regl"><div>المادة: <span class="red">').concat(esc(j.name || ""), "</span></div><div>المرحلة: الأولى</div><div>القسم: ").concat(esc(s.dept || ""), '</div><div>الشعبة: <span class="blu">').concat(esc(secId), '</span></div></div>\n </div>\n <div class="regt">سجل المدرس</div><div class="regst">سجل درجات الشهر ').concat(esc(mn), '</div><div class="regy">').concat(esc(D.year || ""), '</div>\n <table class="regtb').concat(rot ? " rot" : "", '"><colgroup><col style="width:').concat((100 * 72 / 1437).toFixed(2), '%"><col>').concat(cols.map(() => "<col".concat(lab ? ' style="width:' + (100 * 110 / 1437).toFixed(2) + '%"' : w, ">")).join(""), "<col").concat(lab ? ' style="width:' + (100 * 110 / 1437).toFixed(2) + '%"' : w, '></colgroup>\n <thead><tr><th>ت</th><th class="hnm">اسم الطالب الثلاثي</th>').concat(cols.map((c) => "<th><span>".concat(esc(c), "</span></th>")).join(""), '<th class="hl"><span>').concat(esc(last), "</span></th></tr></thead>\n <tbody>").concat(rows, '</tbody></table>\n <div class="regsig"><div>مدرس المادة<br><span>').concat(esc(D.teacher || ""), "</span></div><div>رئيس القسم<br><span>").concat(esc(s.head || ""), "</span></div></div>\n </div></div>");
   }, exHTML2 = function(e) {
     const s = sec(e.sec), j = D.subjects.find((x) => x.id === e.subj) || {}, v = (x) => x == null || x === "" ? "" : esc(x);
-    const dt = String(e.date || "").split("-"), ds = dt.length === 3 ? "".concat(dt[2], "/").concat(dt[1], "/").concat(dt[0]) : esc(e.date || "");
+    const dt = String(e.date || "").split("-"), ds = dt.length === 3 ? "".concat(+dt[2], "\\").concat(+dt[1], "\\").concat(dt[0]) : esc(e.date || "");
     const hd = D.crit.map((c) => /^المعيار/.test(c[0]) ? "" : c[0]);
     const rows = studs(e.sec).map((x, i) => {
       const a = e.scores[x.id] || [];
       return '<tr class="'.concat(i % 2 ? "ev" : "od", '"><td class="xn">').concat(i + 1, '</td><td class="xnm">').concat(esc(x.name), "</td>").concat(D.crit.map((c, k) => "<td>".concat(v(a[k]), "</td>")).join(""), '<td class="xf">').concat(v(exFinal(a)), "</td></tr>");
     }).join("");
     const sig = (t, n) => "<div><b>".concat(t, '</b><span class="xsn">').concat(n, '</span><span class="xsg">التوقيع: ....................</span></div>');
-    return '<div class="xpage"><div class="xbox">\n <div class="xb1">قسم '.concat(esc(s.dept || ""), '</div>\n <div class="xb2">المرحلة الأولى (').concat(esc(e.sec), ')</div>\n <div class="xb3"></div>\n <table class="xinfo"><tr><th>رقم التمرين:</th><td>').concat(v(e.no), "</td><th>اسم التمرين:</th><td>").concat(esc(e.title || ""), "</td></tr>\n <tr><th>تاريخ التنفيذ:</th><td>").concat(ds, "</td><th>نُفِّذ بواسطة:</th><td>").concat(esc(e.place || "مختبر"), '</td></tr>\n <tr><th>المادة:</th><td colspan="3" class="xsub">').concat(esc(j.name || ""), '</td></tr></table>\n <table class="xtb"><colgroup><col class="c0"><col class="c1">').concat(D.crit.map((c, k) => '<col class="'.concat(k === 0 ? "c2" : "c3", '">')).join(""), '<col class="c3"></colgroup>\n <thead><tr><th class="xn"></th><th>اسم الطالب</th>').concat(hd.map((t) => "<th>".concat(esc(t), "</th>")).join(""), '<th>الدرجة النهائية<br>من 40</th></tr>\n <tr class="xg"><th class="xn"></th><th></th>').concat(D.crit.map((c) => "<th>الدرجة: ".concat(esc(c[1]), "</th>")).join(""), "<th></th></tr></thead>\n <tbody>").concat(rows, '</tbody></table>\n <div class="xsig">').concat(sig("مدرس المادة", esc(D.teacher || ""))).concat(sig("مدرس المادة", "....................")).concat(sig("رئيس القسم", esc(s.head || ""))).concat(sig("المعاون الفني", esc(D.tech || "")), "</div>\n </div></div>");
+    return '<div class="xpage"><div class="xbox">\n <div class="xb1">'.concat(esc(s.dept || ""), '</div>\n <div class="xb2">المرحلة الأولى (').concat(esc(e.sec), ')</div>\n <div class="xb3"></div>\n <table class="xinfo"><tr><th>رقم التمرين:</th><td>').concat(v(e.no), "</td><th>اسم التمرين:</th><td>").concat(esc(e.title || ""), '</td></tr>\n <tr><th>تاريخ التنفيذ:</th><td><span dir="ltr" style="unicode-bidi:isolate">').concat(ds, "</span></td><th>نُفِّذ بواسطة:</th><td>").concat(esc(e.place || "مختبر"), '</td></tr>\n <tr><th>المادة:</th><td colspan="3" class="xsub">').concat(esc(j.name || ""), '</td></tr></table>\n <table class="xtb"><colgroup><col class="c0"><col class="c1">').concat(D.crit.map((c, k) => '<col class="'.concat(k === 0 ? "c2" : "c3", '">')).join(""), '<col class="c3"></colgroup>\n <thead><tr><th class="xn">ت</th><th>اسم الطالب</th>').concat(hd.map((t) => "<th>".concat(esc(t), "</th>")).join(""), '<th>الدرجة النهائية<br>من100</th></tr>\n <tr class="xg"><th class="xn"></th><th></th>').concat(D.crit.map((c) => "<th>الدرجة: ".concat(esc(c[1]), "</th>")).join(""), "<th></th></tr></thead>\n <tbody>").concat(rows, '</tbody></table>\n <div class="xsig">').concat(sig("مدرس المادة", esc(D.teacher || ""))).concat(sig("مدرس المادة", "....................")).concat(sig("رئيس القسم", esc(s.head || ""))).concat(sig("المعاون الفني", esc(D.tech || "")), "</div>\n </div></div>");
   }, useFont2 = function(t) {
     try {
       const o = JSON.parse(t);
