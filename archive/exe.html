@@ -413,6 +413,11 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       }
     }
     x.sec = to;
+    const i = D.students.indexOf(x);
+    if (i > -1) {
+      D.students.splice(i, 1);
+      D.students.push(x);
+    }
     return n;
   }, profile2 = function(id) {
     const x = D.students.find((s) => s.id === id);
