@@ -1061,11 +1061,21 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       }
       busy = true;
       dirty = false;
+      try {
+        localStorage.setItem("arch-prep-dirty", "1");
+      } catch (e) {
+      }
       remote("prepSave", { json: JSON.stringify(D2) }).then((r) => {
         if (!r || !r.ok) throw 0;
         busy = false;
         if (dirty) push();
-        else setSync("ok");
+        else {
+          try {
+            localStorage.setItem("arch-prep-dirty", "0");
+          } catch (e) {
+          }
+          setSync("ok");
+        }
       }).catch(() => {
         busy = false;
         setSync("err");
@@ -1088,9 +1098,14 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
           srv = JSON.parse(txt) || srv;
         } catch (e) {
         }
-        const localOnly = Object.keys(D2.pages).filter((k) => !(k in (srv.pages || {})));
-        D2.pages = CAN_EDIT ? Object.assign({}, D2.pages, srv.pages || {}) : srv.pages || {};
-        D2.done = CAN_EDIT ? Object.assign({}, D2.done || {}, srv.done || {}) : srv.done || {};
+        let ld = false;
+        try {
+          ld = localStorage.getItem("arch-prep-dirty") === "1";
+        } catch (e) {
+        }
+        const localOnly = ld ? Object.keys(D2.pages).filter((k) => !(k in (srv.pages || {}))) : [];
+        D2.pages = CAN_EDIT && ld ? Object.assign({}, srv.pages || {}, D2.pages) : srv.pages || {};
+        D2.done = CAN_EDIT && ld ? Object.assign({}, srv.done || {}, D2.done || {}) : srv.done || {};
         save2();
         ready = true;
         if (document.getElementById("ppcalendar").classList.contains("on")) renderCal();
