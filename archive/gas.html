@@ -1152,6 +1152,10 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   }, prepLink2 = function(reset) {
     flash("جاري…");
     remote("prepLink", { reset: !!reset }).then((r) => {
+      if (r && r.error === "denied") {
+        flash("كلمة السر بهذا البرنامج قديمة — حدّث البرنامج وسجّل دخول بالرمز الجديد");
+        return;
+      }
       if (!r || !r.ok) throw 0;
       $("#ppout").innerHTML = '<div class="lk" id="pplnk">'.concat(esc(r.url), '</div><div class="bar" style="margin-top:8px"><button class="p" data-act="copyprep">نسخ الرابط</button><a class="chip" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--ln)" target="_blank" rel="noopener" href="https://wa.me/?text=').concat(encodeURIComponent(r.url), '">إرسال بالواتساب</a></div>');
       flash(reset ? "انعمل رابط جديد والقديم بطل" : "هذا رابط التحضير");

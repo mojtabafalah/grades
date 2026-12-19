@@ -1152,6 +1152,10 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   }, prepLink2 = function(reset) {
     flash("جاري…");
     remote("prepLink", { reset: !!reset }).then((r) => {
+      if (r && r.error === "denied") {
+        flash("كلمة السر بهذا البرنامج قديمة — حدّث البرنامج وسجّل دخول بالرمز الجديد");
+        return;
+      }
       if (!r || !r.ok) throw 0;
       $("#ppout").innerHTML = '<div class="lk" id="pplnk">'.concat(esc(r.url), '</div><div class="bar" style="margin-top:8px"><button class="p" data-act="copyprep">نسخ الرابط</button><a class="chip" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--ln)" target="_blank" rel="noopener" href="https://wa.me/?text=').concat(encodeURIComponent(r.url), '">إرسال بالواتساب</a></div>');
       flash(reset ? "انعمل رابط جديد والقديم بطل" : "هذا رابط التحضير");
@@ -1259,10 +1263,39 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     saveState: (j) => fetch("/api/state", { method: "POST", headers: { "Content-Type": "application/json" }, body: j }).then((r) => r.text()).then((t) => s && s(t), (e) => f && f(e))
   });
   const GS = mk();
-  const remote = (a, p) => fetch("/api/remote", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: a, payload: p || {} }) }).then((r) => {
-    if (!r.ok) throw new Error("offline");
-    return r.json();
-  });
+  const EXEC_D = "https://script.google.com/macros/s/AKfycbzuqAMKxHsvlKwkwEKsJwYZNuCx6iKM3wAcm_1nlhic79fWlZfyKGRsCuB_47z8ntWY/exec";
+  const postD = (k, a, p) => fetch(EXEC_D, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ key: k, action: a, payload: p || {} }) }).then((r) => r.json());
+  const remote = async (a, p) => {
+    let r;
+    try {
+      r = await fetch("/api/remote", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: a, payload: p || {} }) }).then((x) => {
+        if (!x.ok) throw new Error("offline");
+        return x.json();
+      });
+    } catch (e) {
+      r = null;
+    }
+    if (r && r.error !== "denied") return r;
+    let k = null;
+    try {
+      k = localStorage.getItem("ark_rkey");
+    } catch (e) {
+    }
+    if (k) {
+      const r2 = await postD(k, a, p);
+      if (!(r2 && r2.error === "denied")) return r2;
+    }
+    k = window.prompt("اكتب كلمة السر (الرمز الجديد) مرة وحدة:");
+    if (!k) return r || { error: "denied" };
+    const r3 = await postD(k.trim(), a, p);
+    if (r3 && r3.error !== "denied") {
+      try {
+        localStorage.setItem("ark_rkey", k.trim());
+      } catch (e) {
+      }
+    }
+    return r3;
+  };
   let D = JSON.parse(JSON.stringify(SEED));
   D.crit = [["بدلة العمل", 10], ["الزمن", 10], ["المناقشة", 20], ["المعيار الرابع", 30], ["المعيار الخامس", 30]];
   const LAB = { elec: 1 };
@@ -1879,6 +1912,13 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   let VER = null;
   const poll = () => fetch("/api/status").then((r) => r.json()).then((o) => {
     const el = $("#sync");
+    if (!(o.build >= 4) && !window.__oldw) {
+      window.__oldw = 1;
+      const d = document.createElement("div");
+      d.style.cssText = "background:#b3261e;color:#fff;padding:10px;text-align:center;font-weight:700";
+      d.textContent = "⚠ نسخة البرنامج على هذي الحاسبة قديمة وما ترفع لـ Google — نزّل «أرشيف الدرجات.exe» الجديد وبدّله";
+      document.body.prepend(d);
+    }
     el.textContent = o.dirty ? o.online ? "⏳ جاري الرفع إلى Google…" : "💾 محفوظ على الحاسبة — يرتفع لـ Google لما يرجع النت" : o.online ? "☁ متزامن مع Google" : "💾 بدون نت — كل شي محفوظ على الحاسبة";
     if (VER !== null && o.ver !== VER && !st_busy() && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) {
       fetch("/api/state").then((r) => r.text()).then((t) => {
