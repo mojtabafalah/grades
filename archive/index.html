@@ -324,6 +324,11 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     SYNCING = (async () => {
       try {
         const r = await pull();
+        if (r.error === "denied" && EK) {
+          LS.set("ark_key", "");
+          location.reload();
+          return;
+        }
         if (r.error) throw new Error(r.error);
         ONLINE = true;
         if (st0.dirty) {
@@ -1995,7 +2000,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
           return;
         }
         LS.set("ark_key", k);
-        if (r.data) {
+        if (r.data && !st0.dirty) {
           st0.data = r.data;
           st0.base = r.ts;
           st0.dirty = false;
