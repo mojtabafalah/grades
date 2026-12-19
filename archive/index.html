@@ -145,7 +145,7 @@ nav a.on{background:var(--bg);color:var(--ink)}
   </div>
   <span style="display:grid;gap:2px;justify-items:end"><span id="sync" style="font-size:14px;color:#fff">…</span><span id="flash" style="font-size:14px;color:#ffd79a" aria-live="polite"></span></span>
  </div>
- <nav id="nav"><a href="#home">الرئيسية</a><a href="#sections">الشعب والطلاب</a><a href="#exercises">التمارين العملية</a><a href="#registers">السجلات الشهرية</a><a href="#annual">السعي السنوي</a><a href="#exams">الامتحانات</a><a href="#prep">التحضير</a><a href="#timetable">الجدول الأسبوعي</a><a href="#plan">الخطة السنوية</a><a href="#share">المشاركة</a><a href="#backup">النسخ والإعدادات</a></nav>
+ <nav id="nav"><a href="#home">الرئيسية</a><a href="#sections">الشعب والطلاب</a><a href="#exercises">التمارين العملية</a><a href="#registers">السجلات الشهرية</a><a href="#annual">السعي السنوي</a><a href="#prep">التحضير</a><a href="#timetable">الجدول الأسبوعي</a><a href="#plan">الخطة السنوية</a><a href="#share">المشاركة</a><a href="#backup">النسخ والإعدادات</a></nav>
 </div></header>
 
 <style>
@@ -1209,7 +1209,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   }, render2 = function() {
     if (VIEW && VIEW.prep) return;
     S.tab = (location.hash || "#home").slice(1);
-    if (!V[S.tab]) S.tab = "home";
+    if (!V[S.tab] || S.tab === "exams") S.tab = "home";
     if (S.tab === "prep" && (VIEW || !EK)) S.tab = "home";
     {
       const pp = S.tab === "prep";
