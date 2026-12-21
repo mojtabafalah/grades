@@ -1399,7 +1399,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
           var _a3;
           return '<td><input inputmode="numeric" data-ex="'.concat(x.id, '" data-k="').concat(k, '" value="').concat(esc((_a3 = a[k]) != null ? _a3 : ""), '"></td>');
         }).join(""), '<td class="tot"><input class="totin" inputmode="numeric" data-ext="').concat(x.id, '" value="').concat(esc((_a2 = exFinal(a)) != null ? _a2 : ""), '" placeholder="—" title="اكتب المجموع وتتوزع الدرجات وحدها"></td></tr>');
-      }).join(""), '</table></div>\n   <p class="mut noprint" style="margin:8px 0 0">تكدر تملي الحقول وحدة وحدة ويطلع المجموع، أو تكتب المجموع وتتوزع الحقول وحدها (البدلة تبقى 10).</p>\n   ').concat(phSig(e.sec, 1), '\n   <div class="bar noprint" style="margin-top:14px"><button class="o" data-act="quickex">إدخال سريع</button><button data-act="print">طباعة</button><button class="d" data-act="delex">حذف التمرين</button></div></div>');
+      }).join(""), '</table></div>\n   <p class="mut noprint" style="margin:8px 0 0">تكدر تملي الحقول وحدة وحدة ويطلع المجموع، أو تكتب المجموع وتتوزع الحقول وحدها (البدلة تبقى 10).</p>\n   ').concat(phSig(e.sec, 1), '\n   <div class="bar noprint" style="margin-top:14px"><button class="o" data-act="quickex">إدخال سريع</button><button data-act="print">طباعة</button><button data-act="printexm">طباعة كل تمارين الشهر</button><button data-act="printexall">تمارين الشهر لكل الشعب</button><button class="d" data-act="delex">حذف التمرين</button></div></div>');
     }
     return '<div class="bar">'.concat(secChips(), '</div>\n <div class="bar">').concat(ms.map((n) => '<button class="chip'.concat(n === +S.exm ? " on" : "", '" data-exm="').concat(n, '">الشهر ').concat(MONTHN[n] || n, ' <span class="mut">(').concat(ALL.filter((e2) => (+e2.month || 1) === n).length, ")</span></button>")).join("")).concat(!VIEW ? '<button data-act="addexm">+ شهر جديد</button>' : "", '</div>\n <div class="bar">').concat(L.map((x) => '<button class="chip'.concat(x.id === S.ex ? " on" : "", '" data-ex-open="').concat(x.id, '">تمرين ').concat(esc(x.no), " · ").concat(esc(x.date), "</button>")).join("")).concat(!VIEW ? '<button class="o" data-act="addex">+ تمرين جديد للشهر '.concat(MONTHN[S.exm] || S.exm, "</button>") : "", "</div>").concat(ed || '<p class="mut">ماكو تمارين بهالشهر بعد' + (!VIEW ? "، اضغط «+ تمرين جديد» حتى تضيف." : ".") + "</p>");
   };
@@ -1718,6 +1718,20 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
         } catch (e) {
           flash("الطباعة تشتغل من نسخة الموقع");
         }
+      },
+      printexm() {
+        const e = D.exercises.find((x) => x.id === S.ex);
+        const m = e ? +e.month || 1 : +S.exm || 1;
+        const L = D.exercises.filter((x) => x.sec === S.sec && (+x.month || 1) === m).sort((a, b2) => a.no - b2.no);
+        if (!L.length) return flash("ماكو تمارين بهالشهر");
+        printHTML2(L.map(exHTML2).join(""));
+      },
+      printexall() {
+        const e = D.exercises.find((x) => x.id === S.ex);
+        const m = e ? +e.month || 1 : +S.exm || 1;
+        const L = D.sections.flatMap((s) => D.exercises.filter((x) => x.sec === s.id && (+x.month || 1) === m).sort((a, b2) => a.no - b2.no));
+        if (!L.length) return flash("ماكو تمارين بهالشهر");
+        printHTML2(L.map(exHTML2).join(""));
       },
       printall() {
         const html = D.sections.map((s) => regHTML2(s.id, S.subj, S.month)).filter(Boolean).join("");

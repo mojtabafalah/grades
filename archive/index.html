@@ -217,8 +217,6 @@ dialog::backdrop{background:#0008}
 .xinfo th{font-weight:700!important;width:18%;text-align:right!important}
 .xinfo th:nth-of-type(2){background:#fff!important;width:13%;text-align:center!important}
 .xinfo td.xsub{text-align:right!important;padding-right:60pt!important}
-.xinfo td{white-space:normal!important;overflow-wrap:anywhere}
-.xinfo tr:first-child td:last-child{line-height:15pt!important;text-align:right!important;padding:5pt 6pt!important;font-size:10pt!important}
 .xtb{width:100%;border-collapse:collapse;table-layout:fixed}
 .xtb col.c0{width:10.5%}.xtb col.c1{width:24%}
 .xtb th,.xtb td{border:1pt solid #8ea9c1!important;text-align:center!important;font:400 12pt/1.2 ArialE,Arial,Tahoma,sans-serif!important;padding:0 3pt!important;height:18.5pt;color:#111!important;background:#fff!important}
@@ -568,7 +566,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       return '<tr><td class="rn">'.concat(i + 1, '</td><td class="rnm">').concat(esc(x.name), "</td>").concat(cells.map((t) => "<td>".concat(v(t), "</td>")).join(""), '<td class="rl">').concat(v(c.total), "</td></tr>");
     }).join("");
     const w = lab ? "" : ' style="width:' + (100 * 235 / 1437).toFixed(2) + '%"';
-    return '<div class="regpage"><div class="regfr">\n <div class="reghd">\n  <div class="regr">المديرية العامة للتعليم المهني<br>قسم التعليم المهني في النجف الأشرف<br>إعدادية إيليا المهنية<br>الأهلية المختلطة</div>\n  <div class="regc"><img src="'.concat(REGLOGO, '" alt=""></div>\n  <div class="regl"><div>المادة: <span class="red">').concat(esc(j.name || ""), "</span></div><div>المرحلة: الأولى</div><div>القسم: ").concat(esc(s.dept || ""), '</div><div>الشعبة: <span class="blu">').concat(esc(secId), '</span></div></div>\n </div>\n <div class="regt">سجل المدرس</div><div class="regst">سجل درجات الشهر ').concat(esc(mn), '</div><div class="regy">').concat(esc(D.year || ""), '</div>\n <table class="regtb').concat(rot ? " rot" : "", '"><colgroup><col style="width:').concat((100 * 72 / 1437).toFixed(2), '%"><col>').concat(cols.map(() => "<col".concat(lab ? ' style="width:' + Math.min(100 * 110 / 1437, 69 / (cols.length + 1)).toFixed(2) + '%"' : w, ">")).join(""), "<col").concat(lab ? ' style="width:' + Math.min(100 * 110 / 1437, 69 / (cols.length + 1)).toFixed(2) + '%"' : w, '></colgroup>\n <thead><tr><th>ت</th><th class="hnm">اسم الطالب الثلاثي</th>').concat(cols.map((c) => "<th><span>".concat(esc(c), "</span></th>")).join(""), '<th class="hl"><span>').concat(esc(last), "</span></th></tr></thead>\n <tbody>").concat(rows, '</tbody></table>\n <div class="regsig"><div>مدرس المادة<br><span>').concat(esc(D.teacher || ""), "</span></div><div>رئيس القسم<br><span>").concat(esc(s.head || ""), "</span></div></div>\n </div></div>");
+    return '<div class="regpage"><div class="regfr">\n <div class="reghd">\n  <div class="regr">المديرية العامة للتعليم المهني<br>قسم التعليم المهني في النجف الأشرف<br>إعدادية إيليا المهنية<br>الأهلية المختلطة</div>\n  <div class="regc"><img src="'.concat(REGLOGO, '" alt=""></div>\n  <div class="regl"><div>المادة: <span class="red">').concat(esc(j.name || ""), "</span></div><div>المرحلة: الأولى</div><div>القسم: ").concat(esc(s.dept || ""), '</div><div>الشعبة: <span class="blu">').concat(esc(secId), '</span></div></div>\n </div>\n <div class="regt">سجل المدرس</div><div class="regst">سجل درجات الشهر ').concat(esc(mn), '</div><div class="regy">').concat(esc(D.year || ""), '</div>\n <table class="regtb').concat(rot ? " rot" : "", '"><colgroup><col style="width:').concat((100 * 72 / 1437).toFixed(2), '%"><col>').concat(cols.map(() => "<col".concat(lab ? ' style="width:' + (100 * 110 / 1437).toFixed(2) + '%"' : w, ">")).join(""), "<col").concat(lab ? ' style="width:' + (100 * 110 / 1437).toFixed(2) + '%"' : w, '></colgroup>\n <thead><tr><th>ت</th><th class="hnm">اسم الطالب الثلاثي</th>').concat(cols.map((c) => "<th><span>".concat(esc(c), "</span></th>")).join(""), '<th class="hl"><span>').concat(esc(last), "</span></th></tr></thead>\n <tbody>").concat(rows, '</tbody></table>\n <div class="regsig"><div>مدرس المادة<br><span>').concat(esc(D.teacher || ""), "</span></div><div>رئيس القسم<br><span>").concat(esc(s.head || ""), "</span></div></div>\n </div></div>");
   }, exHTML2 = function(e) {
     const s = sec(e.sec), j = D.subjects.find((x) => x.id === e.subj) || {}, v = (x) => x == null || x === "" ? "" : esc(x);
     const dt = String(e.date || "").split("-"), ds = dt.length === 3 ? "".concat(+dt[2], "\\").concat(+dt[1], "\\").concat(dt[0]) : esc(e.date || "");
@@ -1188,7 +1186,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       if (i.id !== "q") i.disabled = true;
     });
     root.querySelectorAll("[data-act]").forEach((b) => {
-      if (b.dataset.act !== "print" && b.dataset.act !== "printexm") b.remove();
+      if (b.dataset.act !== "print") b.remove();
     });
     root.querySelectorAll(".row.noprint,.own").forEach((x) => x.remove());
   }, prepLink2 = function(reset) {
@@ -1469,9 +1467,9 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
           var _a3;
           return '<td><input inputmode="numeric" data-ex="'.concat(x.id, '" data-k="').concat(k, '" value="').concat(esc((_a3 = a[k]) != null ? _a3 : ""), '"></td>');
         }).join(""), '<td class="tot"><input class="totin" inputmode="numeric" data-ext="').concat(x.id, '" value="').concat(esc((_a2 = exFinal(a)) != null ? _a2 : ""), '" placeholder="—" title="اكتب المجموع وتتوزع الدرجات وحدها"></td></tr>');
-      }).join(""), '</table></div>\n   <p class="mut noprint" style="margin:8px 0 0">تكدر تملي الحقول وحدة وحدة ويطلع المجموع، أو تكتب المجموع وتتوزع الحقول وحدها (البدلة تبقى 10).</p>\n   ').concat(phSig(e.sec, 1), '\n   <div class="bar noprint" style="margin-top:14px"><button class="o" data-act="quickex">إدخال سريع</button><button data-act="print">طباعة</button><button class="d" data-act="delex">حذف التمرين</button></div></div>');
+      }).join(""), '</table></div>\n   <p class="mut noprint" style="margin:8px 0 0">تكدر تملي الحقول وحدة وحدة ويطلع المجموع، أو تكتب المجموع وتتوزع الحقول وحدها (البدلة تبقى 10).</p>\n   ').concat(phSig(e.sec, 1), '\n   <div class="bar noprint" style="margin-top:14px"><button class="o" data-act="quickex">إدخال سريع</button><button data-act="print">طباعة</button><button data-act="printexm">طباعة كل تمارين الشهر</button><button data-act="printexall">تمارين الشهر لكل الشعب</button><button class="d" data-act="delex">حذف التمرين</button></div></div>');
     }
-    return '<div class="bar">'.concat(secChips(), '</div>\n <div class="bar">').concat(ms.map((n) => '<button class="chip'.concat(n === +S.exm ? " on" : "", '" data-exm="').concat(n, '">الشهر ').concat(MONTHN[n] || n, ' <span class="mut">(').concat(ALL.filter((e2) => (+e2.month || 1) === n).length, ")</span></button>")).join("")).concat(!VIEW ? '<button data-act="addexm">+ شهر جديد</button>' : "", '</div>\n <div class="bar">').concat(L.map((x) => '<button class="chip'.concat(x.id === S.ex ? " on" : "", '" data-ex-open="').concat(x.id, '">تمرين ').concat(esc(x.no), " · ").concat(esc(x.date), "</button>")).join("")).concat(!VIEW ? '<button class="o" data-act="addex">+ تمرين جديد للشهر '.concat(MONTHN[S.exm] || S.exm, "</button>") : "", L.length ? '<button data-act="printexm">طباعة كل تمارين الشهر ' + (MONTHN[S.exm] || S.exm) + ' (' + L.length + ')</button>' : "", "</div>").concat(ed || '<p class="mut">ماكو تمارين بهالشهر بعد' + (!VIEW ? "، اضغط «+ تمرين جديد» حتى تضيف." : ".") + "</p>");
+    return '<div class="bar">'.concat(secChips(), '</div>\n <div class="bar">').concat(ms.map((n) => '<button class="chip'.concat(n === +S.exm ? " on" : "", '" data-exm="').concat(n, '">الشهر ').concat(MONTHN[n] || n, ' <span class="mut">(').concat(ALL.filter((e2) => (+e2.month || 1) === n).length, ")</span></button>")).join("")).concat(!VIEW ? '<button data-act="addexm">+ شهر جديد</button>' : "", '</div>\n <div class="bar">').concat(L.map((x) => '<button class="chip'.concat(x.id === S.ex ? " on" : "", '" data-ex-open="').concat(x.id, '">تمرين ').concat(esc(x.no), " · ").concat(esc(x.date), "</button>")).join("")).concat(!VIEW ? '<button class="o" data-act="addex">+ تمرين جديد للشهر '.concat(MONTHN[S.exm] || S.exm, "</button>") : "", "</div>").concat(ed || '<p class="mut">ماكو تمارين بهالشهر بعد' + (!VIEW ? "، اضغط «+ تمرين جديد» حتى تضيف." : ".") + "</p>");
   };
   V.registers = () => {
     var _a;
@@ -1790,9 +1788,18 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
         }
       },
       printexm() {
-        const L = D.exercises.filter((x) => x.sec === S.sec && (+x.month || 1) === +(S.exm || 1)).sort((a, b) => a.no - b.no);
+        const e = D.exercises.find((x) => x.id === S.ex);
+        const m = e ? +e.month || 1 : +S.exm || 1;
+        const L = D.exercises.filter((x) => x.sec === S.sec && (+x.month || 1) === m).sort((a, b2) => a.no - b2.no);
         if (!L.length) return flash("ماكو تمارين بهالشهر");
-        printHTML2(L.map((e) => exHTML2(e)).join(""));
+        printHTML2(L.map(exHTML2).join(""));
+      },
+      printexall() {
+        const e = D.exercises.find((x) => x.id === S.ex);
+        const m = e ? +e.month || 1 : +S.exm || 1;
+        const L = D.sections.flatMap((s) => D.exercises.filter((x) => x.sec === s.id && (+x.month || 1) === m).sort((a, b2) => a.no - b2.no));
+        if (!L.length) return flash("ماكو تمارين بهالشهر");
+        printHTML2(L.map(exHTML2).join(""));
       },
       printall() {
         const html = D.sections.map((s) => regHTML2(s.id, S.subj, S.month)).filter(Boolean).join("");
@@ -2094,7 +2101,5 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {
 });
 </script>
-<style id="d18css">@media screen{input.d18{background:#16a34a!important;border-color:#15803d!important;color:#fff!important;font-weight:800!important;box-shadow:0 0 0 3px rgba(34,197,94,.35)}td.d18c{background:rgba(22,163,74,.16)!important}}</style>
-<script>/* تمييز اليومي 18 فما فوق */(function(){function f(i){var v=parseFloat(String(i.value).replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632}));var on=!isNaN(v)&&v>=18;i.classList.toggle("d18",on);var td=i.closest("td");if(td)td.classList.toggle("d18c",on);}function mark(){document.querySelectorAll('input[data-k="daily"]').forEach(f);}var q=0;function later(){if(q)return;q=requestAnimationFrame(function(){q=0;mark();});}document.addEventListener("input",function(e){var x=e.target;if(x&&x.matches&&x.matches('input[data-k="daily"]'))f(x);},true);document.addEventListener("change",function(e){var x=e.target;if(x&&x.matches&&x.matches('input[data-k="daily"]'))f(x);},true);new MutationObserver(later).observe(document.body,{childList:true,subtree:true});mark();})();</script>
 </body>
 </html>
