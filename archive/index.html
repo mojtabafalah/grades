@@ -2089,5 +2089,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {
 });
 </script>
+<style id="d18css">@media screen{input.d18{background:#16a34a!important;border-color:#15803d!important;color:#fff!important;font-weight:800!important;box-shadow:0 0 0 3px rgba(34,197,94,.35)}td.d18c{background:rgba(22,163,74,.16)!important}}</style>
+<script>/* تمييز اليومي 18 فما فوق */(function(){function f(i){var v=parseFloat(String(i.value).replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632}));var on=!isNaN(v)&&v>=18;i.classList.toggle("d18",on);var td=i.closest("td");if(td)td.classList.toggle("d18c",on);}function mark(){document.querySelectorAll('input[data-k="daily"]').forEach(f);}var q=0;function later(){if(q)return;q=requestAnimationFrame(function(){q=0;mark();});}document.addEventListener("input",function(e){var x=e.target;if(x&&x.matches&&x.matches('input[data-k="daily"]'))f(x);},true);document.addEventListener("change",function(e){var x=e.target;if(x&&x.matches&&x.matches('input[data-k="daily"]'))f(x);},true);new MutationObserver(later).observe(document.body,{childList:true,subtree:true});mark();})();</script>
 </body>
 </html>
