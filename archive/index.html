@@ -1488,7 +1488,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       tb = "".concat(phHead(S.subj, S.sec, "سجل المدرس", "سجل درجات الشهر " + m.month), '\n  <div class="scroll"><table><tr><th>ت</th><th>اسم الطالب الثلاثي</th>').concat(head, "<th>معدل الشهر ").concat(m.month, "</th></tr>\n  ").concat(studs(S.sec).map((x, i) => {
         var _a2;
         const c = calc2(m, x.id), r = m.rows[x.id] || {};
-        const ms = (k) => k === "theory" && num(r.theory) == null || k === "prac" && c.prac == null;
+        const ms = (k) => k === "theory" && num(r.theory) == null || k === "exam" && num(r.exam) == null;
         const inp = (k) => {
           var _a3, _b;
           return '<td><input inputmode="numeric" data-mr="'.concat(x.id, '" data-k="').concat(k, '" value="').concat(esc((_a3 = r[k]) != null ? _a3 : ""), '"').concat(k === "prac" ? ' placeholder="'.concat((_b = c.auto) != null ? _b : "", '"') : "").concat(ms(k) ? ' class="miss"' : "", "></td>");
@@ -1904,10 +1904,9 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       cell.textContent = (_c = c.total) != null ? _c : "—";
       cell.parentElement.classList.toggle("low", c.total != null && c.total < 60);
       const pi = cell.parentElement.querySelector('[data-k="prac"]');
-      if (pi) {
-        pi.placeholder = (_d = c.auto) != null ? _d : "";
-        pi.classList.toggle("miss", c.prac == null);
-      }
+      if (pi) pi.placeholder = (_d = c.auto) != null ? _d : "";
+      const ei = cell.parentElement.querySelector('[data-k="exam"]');
+      if (ei) ei.classList.toggle("miss", num((m.rows[d.mr] || {}).exam) == null);
       const ti = cell.parentElement.querySelector('[data-k="theory"]');
       if (ti) ti.classList.toggle("miss", num((m.rows[d.mr] || {}).theory) == null);
       $("#mavg").textContent = f1(avg(studs(S.sec).map((x) => calc2(m, x.id).total)));
