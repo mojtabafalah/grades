@@ -368,7 +368,10 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     D.rules = D.rules || { w: [1, 1, 1], f: [1, 1], pass: 50 };
     D.annual = D.annual || {};
     const M = D.months.filter((m) => m.sec === sec2 && m.subj === subj);
-    const t = (s) => avg(M.filter((m) => semOf(m) === s).map((m) => calc2(m, sid).total));
+    const t = (s) => {
+      const v = avg(M.filter((m) => semOf(m) === s).map((m) => calc2(m, sid).total));
+      return v == null ? null : Math.ceil(v - 1e-9);
+    };
     const a = (D.annual[sec2 + "|" + subj] || {})[sid] || {};
     const s1 = t(1), s2 = t(2), mid = num(a.mid), fin = num(a.fin), w = D.rules.w, f = D.rules.f;
     const sa = s1 != null && mid != null && s2 != null ? Math.round((s1 * w[0] + mid * w[1] + s2 * w[2]) / (w[0] + w[1] + w[2])) : null;
