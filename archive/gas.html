@@ -26,6 +26,10 @@ input,select,textarea{min-height:44px;border:1px solid var(--ln);border-radius:1
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px)}
 .scroll{overflow-x:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+@keyframes missblink{0%,100%{background:rgba(245,140,30,.15);border-color:#f58c1e}50%{background:rgba(245,140,30,.55);border-color:#ffb35c}}
+input.miss{animation:missblink 1.1s ease-in-out infinite;border:2px solid #f58c1e!important}
+@media print{input.miss{animation:none}}
 </style>
 <style>
 /* تطبيق التحضير المدمج */
@@ -1376,9 +1380,10 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       tb = "".concat(phHead(S.subj, S.sec, "سجل المدرس", "سجل درجات الشهر " + m.month), '\n  <div class="scroll"><table><tr><th>ت</th><th>اسم الطالب الثلاثي</th>').concat(head, "<th>معدل الشهر ").concat(m.month, "</th></tr>\n  ").concat(studs(S.sec).map((x, i) => {
         var _a2;
         const c = calc2(m, x.id), r = m.rows[x.id] || {};
+        const ms = (k) => k === "theory" && num(r.theory) == null || k === "prac" && c.prac == null;
         const inp = (k) => {
           var _a3, _b;
-          return '<td><input inputmode="numeric" data-mr="'.concat(x.id, '" data-k="').concat(k, '" value="').concat(esc((_a3 = r[k]) != null ? _a3 : ""), '"').concat(k === "prac" ? ' placeholder="'.concat((_b = c.auto) != null ? _b : "", '"') : "", "></td>");
+          return '<td><input inputmode="numeric" data-mr="'.concat(x.id, '" data-k="').concat(k, '" value="').concat(esc((_a3 = r[k]) != null ? _a3 : ""), '"').concat(k === "prac" ? ' placeholder="'.concat((_b = c.auto) != null ? _b : "", '"') : "").concat(ms(k) ? ' class="miss"' : "", "></td>");
         };
         return '<tr class="'.concat(c.total != null && c.total < 60 ? "low" : "", '"><td>').concat(i + 1, '</td><td class="nm"><button class="lnk" data-stu="').concat(x.id, '">').concat(esc(x.name), "</button></td>").concat(lab ? c.ts.map((v) => "<td>".concat(v != null ? v : "—", "</td>")).join("") + inp("exam") + inp("prac") : "").concat(inp("theory")).concat(inp("daily"), '<td class="tot" data-tm="').concat(x.id, '">').concat((_a2 = c.total) != null ? _a2 : "—", "</td></tr>");
       }).join(""), '\n  <tr><td></td><td class="nm"><b>معدل الشعبة</b></td>').concat(lab ? T.map(() => "<td></td>").join("") + "<td></td><td></td>" : "", '<td></td><td></td><td class="tot" id="mavg">').concat(f1(avg(studs(S.sec).map((x) => calc2(m, x.id).total))), "</td></tr></table></div>\n  ").concat(phSig(S.sec), "\n  ").concat(lab ? '<p class="note noprint">أعمدة ت1، ت2… تنسحب تلقائياً من التمارين العملية المحسوبة بهذا الشهر. معدل العملي إذا تتركه فارغ ينحسب تلقائياً (معدل التمارين والامتحان التطبيقي × 0.4) والرقم الرمادي هو الاقتراح.</p>' : "", '\n  <div class="bar noprint"><label class="mut" style="display:flex;gap:6px;align-items:center">هذا الشهر من<select data-msem><option value="1"').concat(semOf(m) === 1 ? " selected" : "", '>الفصل الأول</option><option value="2"').concat(semOf(m) === 2 ? " selected" : "", '>الفصل الثاني</option></select></label><button class="o" data-act="quickreg">إدخال سريع</button><button data-act="print">طباعة السجل</button><button data-act="printall">طباعة كل الشعب لهالشهر</button><button data-act="csv">تصدير CSV</button><button class="d" data-act="delmonth">حذف هذا الشهر</button></div>');
@@ -1791,7 +1796,12 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       cell.textContent = (_c = c.total) != null ? _c : "—";
       cell.parentElement.classList.toggle("low", c.total != null && c.total < 60);
       const pi = cell.parentElement.querySelector('[data-k="prac"]');
-      if (pi) pi.placeholder = (_d = c.auto) != null ? _d : "";
+      if (pi) {
+        pi.placeholder = (_d = c.auto) != null ? _d : "";
+        pi.classList.toggle("miss", c.prac == null);
+      }
+      const ti = cell.parentElement.querySelector('[data-k="theory"]');
+      if (ti) ti.classList.toggle("miss", num((m.rows[d.mr] || {}).theory) == null);
       $("#mavg").textContent = f1(avg(studs(S.sec).map((x) => calc2(m, x.id).total)));
       save();
       return;
