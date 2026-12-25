@@ -149,7 +149,7 @@ nav a.on{background:var(--bg);color:var(--ink)}
   </div>
   <span style="display:grid;gap:2px;justify-items:end"><span id="sync" style="font-size:14px;color:#fff">…</span><span id="flash" style="font-size:14px;color:#ffd79a" aria-live="polite"></span></span>
  </div>
- <nav id="nav"><a href="#home">الرئيسية</a><a href="#sections">الشعب والطلاب</a><a href="#exercises">التمارين العملية</a><a href="#registers">السجلات الشهرية</a><a href="#annual">السعي السنوي</a><a href="#prep">التحضير</a><a href="#timetable">الجدول الأسبوعي</a><a href="#plan">الخطة السنوية</a><a href="#share">المشاركة</a><a href="#backup">النسخ والإعدادات</a></nav>
+ <nav id="nav"><a href="#home">الرئيسية</a><a href="#sections">الشعب والطلاب</a><a href="#deleted">الطلبة المحذوفين</a><a href="#exercises">التمارين العملية</a><a href="#registers">السجلات الشهرية</a><a href="#annual">السعي السنوي</a><a href="#prep">التحضير</a><a href="#timetable">الجدول الأسبوعي</a><a href="#plan">الخطة السنوية</a><a href="#share">المشاركة</a><a href="#backup">النسخ والإعدادات</a></nav>
 </div></header>
 
 <style>
@@ -1455,6 +1455,14 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     }).join(""), '</table></div>\n <div class="row noprint" style="margin-top:16px"><label style="flex:1">إضافة طالب إلى ').concat(esc(S.sec), '<input id="newstu" placeholder="الاسم الثلاثي"></label><button class="p" data-act="addstu">إضافة</button></div>');
   };
   const MONTHN = ["", "الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع", "الثامن", "التاسع", "العاشر"];
+  V.deleted = () => {
+    const L = D.deleted || [];
+    const gr = (x) => D.months.filter((m) => m.sec === x.sec && m.rows && m.rows[x.id]).sort((a, b) => a.subj.localeCompare(b.subj) || a.month - b.month).map((m) => {
+      const t = calc2(m, x.id).total;
+      return t == null ? "" : "<div>" + esc(subjName(m.subj)) + " ش" + esc(m.month) + ": <b>" + t + "</b></div>";
+    }).join("") || "—";
+    return '<div class="card"><h3>الطلبة المحذوفين (' + L.length + ')</h3><p class="mut">الطالب المحذوف ما يطلع بالقوائم والسجلات والمعدلات والطباعة، ودرجاته تبقى محفوظة. «إرجاع» يرجّعه لشعبته ويا كل درجاته.</p>' + (L.length ? '<div class="scroll"><table><tr><th>ت</th><th>اسم الطالب</th><th>الشعبة</th><th>تاريخ الحذف</th><th>معدلاته</th><th></th></tr>' + L.map((x, i) => "<tr><td>" + (i + 1) + '</td><td class="nm">' + esc(x.name) + "</td><td>" + esc(x.sec) + '</td><td><span dir="ltr">' + esc(x.delAt || "—") + "</span></td><td>" + gr(x) + '</td><td><button class="p" data-act="restu" data-id="' + esc(x.id) + '">إرجاع</button></td></tr>').join("") + "</table></div>" : '<p class="mut">ماكو طلبة محذوفين.</p>') + "</div>";
+  };
   V.exercises = () => {
     var _a;
     const ALL = D.exercises.filter((e2) => e2.sec === S.sec).sort((a, b) => a.no - b.no);
@@ -1855,11 +1863,28 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       },
       delstu() {
         twoStep2(b, "s", () => {
-          D.students = D.students.filter((s) => s.id !== d.id);
+          const i = D.students.findIndex((s) => s.id === d.id);
+          if (i < 0) return;
+          const x = D.students.splice(i, 1)[0], t = /* @__PURE__ */ new Date();
+          D.deleted = D.deleted || [];
+          D.deleted.push(__spreadProps(__spreadValues({}, x), { pos: i, delAt: t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0") }));
           $("#dlg").close();
           save();
           render2();
+          flash("انتقل " + x.name + " إلى الطلبة المحذوفين");
         });
+      },
+      restu() {
+        const i = (D.deleted || []).findIndex((s) => s.id === d.id);
+        if (i < 0) return;
+        const x = D.deleted.splice(i, 1)[0];
+        const at = Math.min(x.pos != null ? x.pos : D.students.length, D.students.length);
+        delete x.pos;
+        delete x.delAt;
+        D.students.splice(at, 0, x);
+        save();
+        render2();
+        flash("رجع " + x.name + " إلى " + x.sec);
       }
     };
     if (A[d.act]) A[d.act]();
@@ -2043,7 +2068,7 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     const parts = new Set(VIEW.parts);
     document.querySelectorAll("#nav a").forEach((a) => {
       const h = a.getAttribute("href");
-      if (h === "#share" || h === "#backup" || h === "#prep" || h === "#exercises" && !parts.has("exercises") || h === "#registers" && !parts.has("months") || h === "#exams" && !parts.has("exams") || h === "#annual" && !parts.has("months")) a.remove();
+      if (h === "#deleted" || h === "#share" || h === "#backup" || h === "#prep" || h === "#exercises" && !parts.has("exercises") || h === "#registers" && !parts.has("months") || h === "#exams" && !parts.has("exams") || h === "#annual" && !parts.has("months")) a.remove();
     });
     const bn = document.createElement("div");
     bn.className = "vb";
