@@ -1367,9 +1367,15 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     }).join("");
     return '<div class="grid" style="margin-bottom:18px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">\n  <div class="card"><div class="mut">الطلاب</div><div class="big">'.concat(D.students.length, '</div></div>\n  <div class="card"><div class="mut">الشعب</div><div class="big">').concat(D.sections.length, '</div></div>\n  <div class="card"><div class="mut">التمارين العملية</div><div class="big">').concat(D.exercises.length, '</div></div>\n  <div class="card"><div class="mut">السجلات الشهرية + الامتحانات</div><div class="big">').concat(D.months.length + D.exams.length, '</div></div></div>\n <label class="mut" for="q">ابحث عن طالب بأي شعبة</label>\n <input id="q" type="search" value="').concat(esc(S.q), '" placeholder="اكتب جزء من الاسم…" style="width:100%;margin:4px 0 10px">\n <div id="hits">').concat(q ? hits.length ? hits.map((s) => '<button class="chip" data-stu="'.concat(s.id, '">').concat(esc(s.name), " · ").concat(esc(s.sec), "</button>")).join(" ") : '<p class="mut">ماكو نتيجة.</p>' : "", '</div>\n <h2 style="margin:22px 0 12px;font-size:24px">معدلات الشعب بآخر سجل شهري</h2><div class="grid">').concat(cards, '</div>\n <h2 style="margin:26px 0 8px;font-size:24px">طلاب يحتاجون متابعة (أقل من 60)</h2>\n ').concat(watch.length ? '<div class="scroll"><table><tr><th>الطالب</th><th>الشعبة</th><th>المادة</th><th>المعدل</th></tr>'.concat(watch.map(([x, j, t]) => '<tr class="low"><td class="nm"><button class="lnk" data-stu="'.concat(x.id, '">').concat(esc(x.name), "</button></td><td>").concat(esc(x.sec), "</td><td>").concat(esc(j), '</td><td class="tot">').concat(t, "</td></tr>")).join(""), "</table></div>") : '<p class="mut">ماكو طالب تحت 60 بآخر سجل.</p>');
   };
+  const DEPTS = [["ai", "قسم الذكاء الاصطناعي", (id) => /^AI/i.test(id)], ["d", "قسم تجميع وصيانة الحاسوب", (id) => /^D/i.test(id)]];
+  const deptOf = (id) => DEPTS.find((d) => d[2](id)) || DEPTS[0];
   V.sections = () => {
     const s = sec(S.sec), L = studs(S.sec), me = lastMonth(S.sec, "elec"), mc = lastMonth(S.sec, "comm");
-    return '<div class="bar">'.concat(secChips(), '</div>\n <div class="row" style="margin-bottom:14px"><label>القسم<input data-secf="dept" value="').concat(esc(s.dept), '"></label><label>رئيس القسم<input data-secf="head" value="').concat(esc(s.head), '"></label></div>\n <div class="scroll"><table><tr><th>ت</th><th>اسم الطالب</th><th>معدل التمارين</th><th>الكهرباء').concat(me ? " ش" + me.month : "", "</th><th>الاتصالات").concat(mc ? " ش" + mc.month : "", "</th></tr>\n ").concat(L.map((x, i) => {
+    const dp = deptOf(S.sec), ds = D.sections.filter((x) => dp[2](x.id)), tot = ds.reduce((n, x) => n + studs(x.id).length, 0);
+    return '<div class="bar">'.concat(DEPTS.map((d) => {
+      const n = D.sections.filter((x) => d[2](x.id)).reduce((k, x) => k + studs(x.id).length, 0);
+      return '<button class="chip'.concat(d === dp ? " on" : "", '" data-dept="').concat(d[0], '">').concat(d[1], " (").concat(n, ")</button>");
+    }).join(""), '</div>\n <div class="card" style="margin-bottom:12px"><b>').concat(esc(dp[1]), "</b> — عدد الطلاب: <b>").concat(tot, "</b>").concat(ds.map((x) => " · ".concat(esc(x.id), ": <b>").concat(studs(x.id).length, "</b>")).join(""), '</div>\n <div class="bar">').concat(chips(ds.map((x) => [x.id, x.id + " (" + studs(x.id).length + ")"]), S.sec, "sec"), '</div>\n <div class="row" style="margin-bottom:14px"><label>القسم<input data-secf="dept" value="').concat(esc(s.dept), '"></label><label>رئيس القسم<input data-secf="head" value="').concat(esc(s.head), '"></label></div>\n <div class="scroll"><table><tr><th>ت</th><th>اسم الطالب</th><th>معدل التمارين</th><th>الكهرباء').concat(me ? " ش" + me.month : "", "</th><th>الاتصالات").concat(mc ? " ش" + mc.month : "", "</th></tr>\n ").concat(L.map((x, i) => {
       const ea = avg(D.exercises.filter((e) => e.sec === S.sec).map((e) => exFinal(e.scores[x.id])));
       const a = me ? calc2(me, x.id).total : null, b = mc ? calc2(mc, x.id).total : null;
       return "<tr><td>".concat(i + 1, '</td><td class="nm"><button class="lnk" data-stu="').concat(x.id, '">').concat(esc(x.name), "</button></td><td>").concat(f1(ea), '</td><td class="tot">').concat(a != null ? a : "—", '</td><td class="tot">').concat(b != null ? b : "—", "</td></tr>");
@@ -1545,6 +1551,13 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     }
     if (d.subj) {
       S.subj = d.subj;
+      render2();
+      return;
+    }
+    if (d.dept) {
+      const dd = DEPTS.find((z) => z[0] === d.dept);
+      const f = D.sections.find((x) => dd[2](x.id));
+      if (f) S.sec = f.id;
       render2();
       return;
     }
