@@ -14,10 +14,10 @@ header{background:var(--navy);color:#fff;padding:18px 20px 16px}
 .chk{height:20px;background:conic-gradient(#fff 25%,var(--navy) 0 50%,#fff 0 75%,var(--navy) 0) 0 0/20px 20px}
 main{padding:22px 20px 40px;max-width:520px;margin:auto}section{margin-bottom:30px}h2{font-size:18px;font-weight:700;margin-bottom:8px}
 .plate{width:100%;background:#fff;border:3px solid var(--ink);border-radius:9px;display:flex;align-items:stretch;overflow:hidden;direction:ltr}
-.plate b{flex:1;font-size:33px;font-weight:800;letter-spacing:.06em;text-align:center;padding:7px 0;line-height:1.5}.plate span{background:var(--blue);color:#fff;font-weight:700;display:grid;place-items:center;padding:0 16px}
+.plate b{flex:1;font-size:48px;font-weight:800;letter-spacing:.14em;text-indent:.14em;text-align:center;padding:7px 0;line-height:1.5}.plate span{background:var(--blue);color:#fff;font-weight:700;display:grid;place-items:center;padding:0 16px}
 .hint{font-size:14px;color:var(--mute);margin-top:6px}.err{color:#a81426;font-weight:600}
-form{display:flex;gap:8px}input{flex:1;width:100%;min-width:0;height:52px;background:#fff;border:2px solid var(--line);border-radius:9px;padding:0 14px;user-select:text;-webkit-user-select:text}
-#code{direction:ltr;text-align:center;font-weight:700;letter-spacing:.08em;text-transform:uppercase}input::placeholder{color:#7d8ab0;letter-spacing:0}
+input{width:100%;min-width:0;height:52px;background:#fff;border:2px solid var(--line);border-radius:9px;padding:0 14px;user-select:text;-webkit-user-select:text}
+#code{direction:ltr;text-align:center;font-weight:800;font-size:33px;letter-spacing:.2em;height:68px}input::placeholder{color:#7d8ab0}#code::placeholder{color:#c3cce0}
 .b{height:52px;padding:0 20px;border-radius:9px;background:var(--blue);color:#fff;font-weight:700;flex:none}
 .c{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.c:last-child{border-bottom:1px solid var(--line)}
 .c div{flex:1;min-width:0}.c strong{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.c small{font-size:13px;color:var(--mute)}
@@ -61,7 +61,6 @@ const OFF=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"><defs><
 <path d="M120 32l7 14 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#f2b632"/></g></svg>`,TEL='<svg viewBox="0 0 24 24" fill="#fff"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.400 11.400 0 0 0 3.600.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.500a1 1 0 0 1 1 1c0 1.250.2 2.450.6 3.600a1 1 0 0 1-.25 1z"/></svg>';
 const $=q=>document.querySelector(q),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),app=$('#app'),isCall=false;
 let prev='',tick;
-const fmt=c=>c?c.slice(0,4)+'-'+c.slice(4):'';
 const END={done:'وگع بالمقلب!',decline:'رفض المكالمة، بس عرف إنها مقلب',busy:'تلفونه مشغول بمقلب ثاني',noanswer:'رن عنده وما رد',offline:'تلفونه مو متصل بالنت أو التطبيق مطفي عنده',net:'ماكو نت عندك. شيّك الاتصال وجرب مرة ثانية',limit:'صارت اتصالات هواي. انتظر شوية وجرب مرة ثانية'};
 function call(s){
   const face=OFF.replace('<svg','<svg class="face"'),red=l=>`<button onclick="B.hang()"><span><i class="dn">${TEL}</i></span>${l}</button>`;
@@ -77,12 +76,12 @@ function home(s){
   const P=[['notif','الإشعارات','حتى تطلع المكالمة'],['overlay','الظهور فوق التطبيقات','حتى تفتح الشاشة كاملة وإنت تستخدم التلفون'],['battery','العمل بالخلفية','حتى يرن والشاشة مطفية']].filter(p=>!s[p[0]]);
   return `<header><div class="bar"><div><h1>مقلب الشرطة</h1><div id="net">${!s.on?'مطفي، ما راح يرن':s.online?'جاهز للاتصال':'ديتصل بالنت…'}</div></div><button class="sw" role="switch" aria-label="استلام المكالمات" aria-checked="${!!s.on}" onclick="B.power(${!s.on})"><i></i></button></div></header><div class="chk"></div><main>
   ${P.length?`<section class="p"><h2>اسمح بهاي حتى يرن التلفون</h2>${P.map(p=>`<div class="c"><div><strong>${p[1]}</strong><small>${p[2]}</small></div><button class="b" onclick="B.perm('${p[0]}')">اسمح</button></div>`).join('')}</section>`:''}
-  <section><h2>رمز هذا التلفون</h2><button class="plate" onclick="B.share()"><b>${fmt(s.code)}</b><span>دزه</span></button><p class="hint">اكتبه بالتلفون الثاني مرة وحدة، وبعدها كل واحد يگدر يتصل على الثاني.</p></section>
-  <section><h2>اسمك</h2><input id="nm" maxlength="20" placeholder="يطلع لصديقك من ينكشف المقلب" onchange="B.name(this.value)"></section>
-  <section><h2>اربط تلفون ثاني</h2><form onsubmit="add();return false"><input id="code" maxlength="11" placeholder="رمز التلفون الثاني" autocomplete="off" autocapitalize="characters"><button class="b">اربط</button></form><p class="hint err" id="er" role="alert"></p></section>
-  <section><h2>التلفونات المربوطة</h2>${(s.contacts||[]).map(c=>`<div class="c"><div><strong>${esc(c.name)||'<bdi>'+fmt(c.code)+'</bdi>'}</strong><small>${c.linked?'مربوط':'ننتظر التلفون الثاني يفتح التطبيق'}</small></div><button class="x" aria-label="حذف" onclick="rm('${c.code}')">×</button><button class="go" onclick="B.call('${c.code}')">${TEL}اتصل</button></div>`).join('')||'<p class="hint">بعد ماكو. اكتب رمز التلفون الثاني فوگ واضغط اربط.</p>'}</section></main>`;
+  <section><h2>رقم هذا التلفون</h2><button class="plate" onclick="B.share()"><b>${s.num||''}</b><span>دزه</span></button></section>
+  <section><h2>اكتب رقم التلفون الثاني</h2><input id="code" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off" aria-label="رقم التلفون الثاني" oninput="typed(this)"><p class="hint ${s.wantErr?'err':''}" id="er" role="alert">${s.want?`دنربط ويا ${esc(s.want)}…`:s.wantErr?`ما لگينا ${esc(s.wantErr)}. افتح التطبيق بالتلفون الثاني، تأكد مكتوب عنده «جاهز»، واكتب الرقم مرة ثانية.`:'يكفي تكتبه بواحد من التلفونين، ويرتبطون سوا.'}</p></section>
+  <section><h2>التلفونات المربوطة</h2>${(s.contacts||[]).map(c=>`<div class="c"><div><strong>${esc(c.name)||'صديقك'}</strong><small>مربوط</small></div><button class="x" aria-label="حذف" onclick="rm('${c.code}')">×</button><button class="go" onclick="B.call('${c.code}')">${TEL}اتصل</button></div>`).join('')||'<p class="hint">بعد ماكو.</p>'}</section>
+  <section><h2>اسمك</h2><input id="nm" maxlength="20" placeholder="يطلع لصديقك من ينكشف المقلب" onchange="B.name(this.value)"></section></main>`;
 }
-function add(){const i=$('#code'),e=B.add(i.value);if(!e)i.value='';render();$('#er').textContent=e}
+function typed(i){const n=[...i.value].map(c=>{const k='٠١٢٣٤٥٦٧٨٩'.indexOf(c),f='۰۱۲۳۴۵۶۷۸۹'.indexOf(c);return k>=0?k:f>=0?f:c}).join('').replace(/\D/g,'').slice(0,4);i.value=n;if(n.length<4)return;const e=B.add(n);if(e){$('#er').textContent=e;$('#er').className='hint err';i.select()}else{i.value='';i.blur();render()}}
 let arm='';function rm(c){if(arm==c){arm='';B.remove(c)}else{arm=c;prev='';render();const b=[...document.querySelectorAll('.x')].find(x=>x.getAttribute('onclick').includes(c));b.textContent='حذف؟';b.style.cssText='font-size:15px;width:auto;color:#a81426;font-weight:700';setTimeout(()=>{if(arm==c){arm='';prev='';render()}},3000)}}
 let held=0;addEventListener('pointerdown',()=>{held=Date.now()},true);for(const e of['pointerup','pointercancel'])addEventListener(e,()=>setTimeout(()=>{if(held){held=0;render()}},60),true);
 function render(){

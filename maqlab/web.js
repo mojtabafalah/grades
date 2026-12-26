@@ -6,10 +6,13 @@ const clean=s=>{const c=[...String(s).toUpperCase()].filter(x=>ABC.includes(x)).
 const nameOf=s=>String(s).replace(/[\u0000-\u001f\u007f-\u009f|]/g,' ').trim().slice(0,20);
 const enc=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
-let d={};try{d=JSON.parse(localStorage.maqlab||'{}')}catch(e){}
+const Q=new URLSearchParams(location.search),KEY='maqlab'+(Q.get('p')||'');
+const digits=s=>{const n=[...String(s)].map(c=>{const a='٠١٢٣٤٥٦٧٨٩'.indexOf(c);return a>=0?a:c}).join('').replace(/\D/g,'');return n.length==4?n:null};
+let d={};try{d=JSON.parse(localStorage[KEY]||'{}')}catch(e){}
+d.num=d.num||String(1000+crypto.getRandomValues(new Uint32Array(1))[0]%9000);
 d.code=d.code||newCode();d.name=d.name||'';d.lastId=d.lastId||'';d.contacts=d.contacts||[];d.off=!!d.off;
-const save=()=>{try{localStorage.maqlab=JSON.stringify(d)}catch(e){}};save();
-const s={st:'idle',phase:'',reason:'',caller:false,live:0,peer:'',id:'',online:false};
+const save=()=>{try{localStorage[KEY]=JSON.stringify(d)}catch(e){}};save();
+const s={st:'idle',phase:'',reason:'',caller:false,live:0,peer:'',id:'',online:false,want:'',wantErr:''};
 let timer,es,server=0,lastKey='',wake;const seen=new Set(),find=c=>d.contacts.find(k=>k.code==c);
 // sound
 const snd=n=>{const a=new Audio(n);a.preload='auto';return a},A={siren:snd('siren.mp3'),radio:snd('radio.mp3'),tada:snd('tada.mp3'),ringback:snd('ringback.mp3')};
@@ -41,7 +44,7 @@ function send(to,type,id,critical){
 }
 function onMsg(t,from,id,nm,age){
   let k=find(from);nm=nameOf(nm);
-  if(t=='pair'||t=='paired'){if(!k){if(t=='paired')return;d.contacts.push(k={code:from})}k.name=nm;k.linked=true;if(t=='pair')send(from,'paired','-');save();return changed()}
+  if(t=='pair'||t=='paired'){if(t=='paired'){if(!k&&!(s.want&&id==s.want))return;if(id==s.want)s.want=s.wantErr=''}else if(age>600)return;if(!k){d.contacts.push(k={code:from})}k.name=nm;k.linked=true;if(t=='pair')send(from,'paired',id);save();return changed()}
   if(!k)return;
   if(nm&&nm!=k.name){k.name=nm;k.linked=true;save();changed()}
   if(t=='ring'){
@@ -56,7 +59,7 @@ function onMsg(t,from,id,nm,age){
 let beat=0,retry;
 function listen(){
   clearTimeout(retry);if(es)es.close();es=null;if(d.off){s.online=false;return changed()}
-  es=new EventSource(BASE+'/mqlb-'+d.code+'/sse?since='+(d.lastId||'12h'));beat=Date.now();
+  es=new EventSource(BASE+'/mqlb-'+d.code+',mqlb-n'+d.num+'/sse?since='+(d.lastId||'12h'));beat=Date.now();
   const tick=e=>{beat=Date.now();try{server=Math.max(server,JSON.parse(e.data).time||0)}catch(x){}if(!s.online){s.online=true;changed()}};
   es.addEventListener('open',tick);es.addEventListener('keepalive',tick);
   es.onmessage=e=>{tick(e);try{const m=JSON.parse(e.data);if(m.event!='message'||seen.has(m.id))return;seen.add(m.id);d.lastId=m.id;save();
@@ -68,19 +71,20 @@ addEventListener('online',listen);document.addEventListener('visibilitychange',(
 // iPhone and Chrome only allow sound after a touch: unlock every clip on the first one
 addEventListener('pointerup',function u(){removeEventListener('pointerup',u,true);for(const k in A)if(A[k].paused){A[k].muted=true;A[k].play().then(()=>{if(A[k].muted){A[k].pause();A[k].currentTime=0;A[k].muted=false}}).catch(()=>{A[k].muted=false})}},true);
 window.B={
-  state:()=>{const k=find(s.peer);return JSON.stringify({...s,on:!d.off,notif:true,overlay:true,battery:true,name:d.name,code:d.code,contacts:d.contacts,who:k&&k.name||'صديقك'})},
+  state:()=>{const k=find(s.peer);return JSON.stringify({...s,on:!d.off,notif:true,overlay:true,battery:true,name:d.name,num:d.num,contacts:d.contacts,who:k&&k.name||'صديقك'})},
   name:n=>{d.name=nameOf(n);save();d.contacts.forEach(k=>k.linked&&send(k.code,'name','-'));changed()},
-  add:r=>{const c=clean(r);if(!c)return 'الرمز لازم يكون 8 أحرف وأرقام. انسخه من التلفون الثاني مثل ما هو.';if(c==d.code)return 'هذا رمز تلفونك إنت. اكتب رمز التلفون الثاني.';
-    if(!find(c))d.contacts.push({code:c,name:'',linked:false});send(c,'pair','-');save();changed();return ''},
+  add:r=>{const n=digits(r);if(!n)return 'الرقم لازم يكون 4 أرقام.';if(n==d.num)return 'هذا رقم تلفونك إنت. اكتب رقم التلفون الثاني.';
+    s.want=n;s.wantErr='';send('n'+n,'pair',n);changed();setTimeout(()=>{if(s.want==n){s.want='';s.wantErr=n;changed()}},15000);return ''},
   remove:c=>{d.contacts=d.contacts.filter(k=>k.code!=c);save();changed()},
   call:c=>{if(!find(c)||(s.st!='idle'&&s.st!='end'))return;Object.assign(s,{peer:c,caller:true,id:newCode(),reason:'',phase:'sending'});set('out');send(c,'ring',s.id,true);after(RING,()=>{send(s.peer,'cancel',s.id);end(s.phase=='ringing'?'noanswer':'offline')})},
   answer:()=>{if(s.st!='in')return;send(s.peer,'answer',s.id);s.live=Date.now();set('live');after(REVEAL,()=>{send(s.peer,'done',s.id);end('prank')})},
   hang:()=>{if(s.st=='in'){send(s.peer,'decline',s.id);end('prank')}else if(s.st=='out'){send(s.peer,'cancel',s.id);B.done()}else if(s.st=='live'){send(s.peer,'done',s.id);end(s.caller?'done':'prank')}},
   done:()=>{clearTimeout(timer);set('idle')},
   power:on=>{d.off=!on;save();listen();changed()},
-  share:()=>{const t=d.code.slice(0,4)+'-'+d.code.slice(4);if(navigator.share)navigator.share({text:t}).catch(()=>{});else navigator.clipboard&&navigator.clipboard.writeText(t)},
+  share:()=>{const t='رقمي بمقلب الشرطة: '+d.num+'\n'+location.origin+location.pathname+'?n='+d.num;if(navigator.share)navigator.share({text:t}).catch(()=>{});else navigator.clipboard&&navigator.clipboard.writeText(t)},
   perm(){}
 };
 listen();
+if(digits(Q.get('n')||'')){const n=digits(Q.get('n'));history.replaceState(null,'',location.pathname);if(n!=d.num)addEventListener('load',()=>B.add(n))}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
