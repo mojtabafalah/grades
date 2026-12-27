@@ -1323,7 +1323,15 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
     return ((_a = D.subjects.find((s) => s.id === id)) == null ? void 0 : _a.name) || id;
   };
   const sec = (id) => D.sections.find((s) => s.id === id) || {};
-  const studs = (s) => D.students.filter((x) => x.sec === s);
+  const AR_COL = (() => {
+    try {
+      return new Intl.Collator("ar");
+    } catch (e) {
+      return null;
+    }
+  })();
+  const byName = (a, b) => AR_COL ? AR_COL.compare(a.name || "", b.name || "") : String(a.name).localeCompare(String(b.name));
+  const studs = (s) => D.students.filter((x) => x.sec === s).sort(byName);
   const num = (v) => v === "" || v == null || isNaN(+v) ? null : +v;
   const exFinal = (a) => a && a.some((v) => num(v) != null) ? a.reduce((t, v) => t + (num(v) || 0), 0) : null;
   const exOf = (s, j, m) => D.exercises.filter((e) => e.sec === s && e.subj === j && (m == null || +e.month === +m)).sort((a, b) => a.no - b.no);
