@@ -146,7 +146,7 @@ nav a.on{background:var(--bg);color:var(--ink)}
   </div>
   <span id="flash" style="font-size:14px;color:#ffd79a" aria-live="polite"></span>
  </div>
- <nav id="nav"><a href="#home">الرئيسية</a><a href="#sections">الشعب والطلاب</a><a href="#deleted">الطلبة المحذوفين</a><a href="#exercises">التمارين العملية</a><a href="#registers">السجلات الشهرية</a><a href="#annual">السعي السنوي</a><a href="#top">المتفوقين</a><a href="#prep">التحضير</a><a href="#timetable">الجدول الأسبوعي</a><a href="#plan">الخطة السنوية</a><a href="#share">المشاركة</a><a href="#backup">النسخ والإعدادات</a></nav>
+ <nav id="nav"><a href="#home">الرئيسية</a><a href="#sections">الشعب والطلاب</a><a href="#deleted">الطلبة المحذوفين</a><a href="#exercises">التمارين العملية</a><a href="#registers">السجلات الشهرية</a><a href="#annual">السعي السنوي</a><a href="#top">المتفوقين</a><a href="#absent">غير الممتحنين</a><a href="#prep">التحضير</a><a href="#timetable">الجدول الأسبوعي</a><a href="#plan">الخطة السنوية</a><a href="#share">المشاركة</a><a href="#backup">النسخ والإعدادات</a></nav>
 </div></header>
 
 <style>
@@ -1470,6 +1470,37 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       return "<tr".concat(i < 3 ? ' style="background:rgba(243,154,30,.16)"' : "", '><td style="font-size:').concat(i < 3 ? 20 : 14, 'px">').concat(med(i), '</td><td class="nm"><button class="lnk" data-stu="').concat(r.x.id, '">').concat(esc(r.x.name), "</button></td>").concat(ts === "all" ? "<td>".concat(esc(r.sc), "</td>") : "", '<td class="tot">').concat(r.v, "</td></tr>");
     }).join("") || '<tr><td colspan="4">ماكو درجات بعد</td></tr>', "</table></div>\n ").concat(ts !== "all" ? phSig(ts) : "", '\n <div class="bar noprint" style="margin-top:12px"><button data-act="print">طباعة</button></div>');
   };
+  V.absent = () => {
+    const months = [...new Set(D.months.map((m) => +m.month))].sort((a, b) => a - b);
+    const am = S.absm != null ? +S.absm : months[months.length - 1] || 1;
+    const ch = (list, cur, attr) => list.map(([v, t]) => '<button class="chip'.concat(String(v) === String(cur) ? " on" : "", '" data-').concat(attr, '="').concat(esc(v), '">').concat(esc(t), "</button>")).join("");
+    let total = 0;
+    const blocks = D.sections.map((sc) => {
+      const L = studs(sc.id);
+      const parts = D.subjects.map((sj) => {
+        const m = D.months.find((x) => x.sec === sc.id && x.subj === sj.id && +x.month === am);
+        if (!m) return '<div class="mut">'.concat(esc(sj.name), ": ما منزّل سجل لهذا الشهر</div>");
+        const any = Object.values(m.rows || {}).some((r) => num(r.theory) != null);
+        const miss = L.filter((x) => num((m.rows[x.id] || {}).theory) == null);
+        const missP = LAB[sj.id] ? L.filter((x) => num((m.rows[x.id] || {}).exam) == null) : [];
+        const anyP = LAB[sj.id] && Object.values(m.rows || {}).some((r) => num(r.exam) != null);
+        if (!any) return '<div class="mut">'.concat(esc(sj.name), ": درجات الامتحان النظري بعدها ما منزّلة</div>");
+        total += miss.length;
+        let s = '<div style="margin:6px 0"><b>'.concat(esc(sj.name), " — النظري:</b> ").concat(miss.length ? miss.length + " طالب" : "كلهم ممتحنين ✓", "</div>");
+        if (miss.length) s += '<ol style="margin:0 0 8px;padding-inline-start:22px">'.concat(miss.map((x) => "<li>".concat(esc(x.name), "</li>")).join(""), "</ol>");
+        if (LAB[sj.id]) {
+          if (!anyP) s += '<div class="mut">'.concat(esc(sj.name), " — الامتحان العملي: بعده ما منزّل</div>");
+          else {
+            s += '<div style="margin:6px 0"><b>'.concat(esc(sj.name), " — العملي:</b> ").concat(missP.length ? missP.length + " طالب" : "كلهم ممتحنين ✓", "</div>");
+            if (missP.length) s += '<ol style="margin:0 0 8px;padding-inline-start:22px">'.concat(missP.map((x) => "<li>".concat(esc(x.name), "</li>")).join(""), "</ol>");
+          }
+        }
+        return s;
+      }).join("");
+      return '<div class="card" style="margin-bottom:12px;break-inside:avoid"><h3 style="margin:0 0 6px">'.concat(esc(sc.id), ' <span class="mut" style="font-size:14px">(').concat(L.length, " طالب)</span></h3>").concat(parts, "</div>");
+    }).join("");
+    return '<div class="bar noprint">'.concat(ch(months.map((m) => [m, "الشهر " + m]), am, "absm"), '</div>\n <h2 style="text-align:center">حصر الطلبة غير الممتحنين — الشهر ').concat(am, '</h2>\n <p class="note noprint">الطالب اللي ما عنده درجة امتحان بالسجل يطلع هنا. المجموع بالنظري: ').concat(total, " طالب.</p>").concat(blocks, '\n <div class="bar noprint" style="margin-top:12px"><button data-act="print">طباعة</button></div>');
+  };
   V.annual = () => {
     const key = S.sec + "|" + S.subj, A = (D.annual || {})[key] || {}, L = studs(S.sec), r = (v) => v == null ? "—" : Math.round(v * 10) / 10;
     const M = monthsOf(S.sec, S.subj);
@@ -1566,6 +1597,11 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       const dd = DEPTS.find((z) => z[0] === d.dept);
       const f = D.sections.find((x) => dd[2](x.id));
       if (f) S.sec = f.id;
+      render2();
+      return;
+    }
+    if (d.absm) {
+      S.absm = +d.absm;
       render2();
       return;
     }
