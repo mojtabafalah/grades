@@ -1178,22 +1178,24 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       if (document.visibilityState === "visible" && !busy && !dirty && !ROOT.hidden) load3();
     });
   }, lock2 = function(root) {
-    const fl = !VIEW && LOCKTABS[S.tab];
-    if (fl) {
+    const pk = !VIEW && LOCKTABS[S.tab] ? pageKey() : null, L = isLocked(pk);
+    if (pk) {
       const bar = document.createElement("div");
       bar.className = "noprint";
       bar.style.cssText = "display:flex;justify-content:flex-end;gap:8px;align-items:center;margin-bottom:8px";
-      bar.innerHTML = FLOCK ? '<span style="color:#f5a623;font-weight:700">🔒 الحقول مقفولة</span><button class="o" data-unlock="1">فتح القفل</button>' : '<button class="o" data-flock="1">🔒 قفل الحقول</button>';
+      const nm = S.tab === "registers" ? "هذا السجل" : "هذا التمرين";
+      bar.innerHTML = L ? '<span style="color:#f5a623;font-weight:700">🔒 ' + nm + ' مقفول</span><button class="o" data-unlock="1">فتح القفل</button>' : '<button class="o" data-flock="1">🔒 قفل ' + nm + "</button>";
       root.prepend(bar);
     }
-    if (!VIEW && !(fl && FLOCK)) return;
-    root.querySelectorAll("input,select,textarea").forEach((i) => {
-      if (i.id !== "q") i.disabled = true;
+    if (!VIEW && !L) return;
+    const area = root;
+    area.querySelectorAll("input,select,textarea").forEach((i) => {
+      if (i.id !== "q" && !i.closest(".bar")) i.disabled = true;
     });
-    root.querySelectorAll("[data-act]").forEach((b) => {
-      if (!/^print/.test(b.dataset.act)) b.remove();
+    area.querySelectorAll("[data-act]").forEach((b) => {
+      if (!/^print/.test(b.dataset.act) && !/^add(month|ex|exm)$/.test(b.dataset.act) || VIEW && !/^print/.test(b.dataset.act)) b.remove();
     });
-    root.querySelectorAll(".row.noprint,.own").forEach((x) => x.remove());
+    area.querySelectorAll(".row.noprint,.own").forEach((x) => x.remove());
   }, prepLink2 = function(reset) {
     flash("جاري…");
     remote("prepLink", { reset: !!reset }).then((r) => {
@@ -1564,12 +1566,9 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   V.plan = embedV("plan");
   V.prep = () => "";
   let PREP = 0;
-  let FLOCK = false;
-  try {
-    FLOCK = localStorage.getItem("ark_flock") === "1";
-  } catch (e) {
-  }
   const LOCKTABS = { registers: 1, exercises: 1 };
+  const pageKey = () => S.tab === "registers" ? "r|" + S.sec + "|" + S.subj + "|" + S.month : S.tab === "exercises" && S.ex ? "x|" + S.ex : null;
+  const isLocked = (k) => !!(k && D.locks && D.locks[k]);
   async function checkKey(k) {
     if (!k) return false;
     if (EK && EK !== "local") return k === EK;
@@ -1626,13 +1625,13 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       return;
     }
     if (d.flock) {
-      FLOCK = true;
-      try {
-        localStorage.setItem("ark_flock", "1");
-      } catch (e) {
-      }
+      const k = pageKey();
+      if (!k) return;
+      D.locks = D.locks || {};
+      D.locks[k] = 1;
+      save();
       render2();
-      flash("انقفلت الحقول");
+      flash("انقفل");
       return;
     }
     if (d.unlock) {
@@ -1643,11 +1642,9 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
           flash("الرمز غلط");
           return;
         }
-        FLOCK = false;
-        try {
-          localStorage.setItem("ark_flock", "0");
-        } catch (e) {
-        }
+        const pk = pageKey();
+        if (pk && D.locks) delete D.locks[pk];
+        save();
         render2();
         flash("انفتح القفل");
       });
