@@ -1218,12 +1218,20 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       if (document.visibilityState === "visible" && !busy && !dirty && !ROOT.hidden) load3();
     });
   }, lock2 = function(root) {
-    if (!VIEW) return;
+    const fl = !VIEW && LOCKTABS[S.tab];
+    if (fl) {
+      const bar = document.createElement("div");
+      bar.className = "noprint";
+      bar.style.cssText = "display:flex;justify-content:flex-end;gap:8px;align-items:center;margin-bottom:8px";
+      bar.innerHTML = FLOCK ? '<span style="color:#f5a623;font-weight:700">🔒 الحقول مقفولة</span><button class="o" data-unlock="1">فتح القفل</button>' : '<button class="o" data-flock="1">🔒 قفل الحقول</button>';
+      root.prepend(bar);
+    }
+    if (!VIEW && !(fl && FLOCK)) return;
     root.querySelectorAll("input,select,textarea").forEach((i) => {
       if (i.id !== "q") i.disabled = true;
     });
     root.querySelectorAll("[data-act]").forEach((b) => {
-      if (b.dataset.act !== "print") b.remove();
+      if (!/^print/.test(b.dataset.act)) b.remove();
     });
     root.querySelectorAll(".row.noprint,.own").forEach((x) => x.remove());
   }, prepLink2 = function(reset) {
@@ -1664,6 +1672,23 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
   V.plan = embedV("plan");
   V.prep = () => "";
   let PREP = 0;
+  let FLOCK = false;
+  try {
+    FLOCK = localStorage.getItem("ark_flock") === "1";
+  } catch (e) {
+  }
+  const LOCKTABS = { registers: 1, exercises: 1 };
+  async function checkKey(k) {
+    if (!k) return false;
+    if (EK && EK !== "local") return k === EK;
+    try {
+      const r = await fetch("https://script.google.com/macros/s/AKfycbzuqAMKxHsvlKwkwEKsJwYZNuCx6iKM3wAcm_1nlhic79fWlZfyKGRsCuB_47z8ntWY/exec?api=get&key=" + encodeURIComponent(k), { cache: "no-store" }).then((x) => x.json());
+      return !!(r && !r.error);
+    } catch (e) {
+      flash("لازم نت حتى يتأكد من الرمز");
+      return false;
+    }
+  }
   const scopeOf = () => {
     const g = (n) => [...document.querySelectorAll("input[name=".concat(n, "]:checked"))].map((i) => i.value);
     return { secs: g("shs"), subs: g("shj"), parts: g("shp"), minutes: +$("#shm").value };
@@ -1706,6 +1731,34 @@ var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
       const f = D.sections.find((x) => dd[2](x.id));
       if (f) S.sec = f.id;
       render2();
+      return;
+    }
+    if (d.flock) {
+      FLOCK = true;
+      try {
+        localStorage.setItem("ark_flock", "1");
+      } catch (e) {
+      }
+      render2();
+      flash("انقفلت الحقول");
+      return;
+    }
+    if (d.unlock) {
+      const k = window.prompt("اكتب رمز الدخول حتى ينفتح القفل:");
+      if (!k) return;
+      checkKey(k.trim()).then((ok) => {
+        if (!ok) {
+          flash("الرمز غلط");
+          return;
+        }
+        FLOCK = false;
+        try {
+          localStorage.setItem("ark_flock", "0");
+        } catch (e) {
+        }
+        render2();
+        flash("انفتح القفل");
+      });
       return;
     }
     if (d.absm) {
